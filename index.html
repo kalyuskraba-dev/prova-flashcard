@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloriCards - Flashcards de Flores</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Playfair+Display:wght@700&display=swap');
+        
+        :root {
+            --primary: #e91e63;
+            --accent: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff1f0 0%, #f0f8ff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .deck-container {
+            width: 100%;
+            max-width: 420px;
+            perspective: 1000px;
+        }
+        
+        .card {
+            width: 100%;
+            height: 520px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(233, 30, 99, 0.15);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            border: 8px solid #fff;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.front, .card.back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card.front {
+            background: white;
+        }
+        
+        .card.back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #fffaf0, #f0f8ff);
+        }
+        
+        .flower-image {
+            height: 280px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .flower-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(transparent, rgba(255,255,255,0.9));
+        }
+        
+        .card-content {
+            padding: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .flower-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .scientific-name {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .info {
+            flex: 1;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #444;
+        }
+        
+        .fact {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: #fff9e6;
+            border-left: 5px solid var(--accent);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #666;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .nav-btn {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        
+        .footer {
+            margin-top: auto;
+            padding: 20px 0;
+            color: #888;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .deck-info {
+            background: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌸 FloriCards</h1>
+        <p class="subtitle">Aprenda sobre flores com flashcards interativos</p>
+    </header>
+
+    <div class="deck-info">
+        <span>🌷</span>
+        <span id="counter">1 de 8</span>
+    </div>
+
+    <div class="deck-container">
+        <div id="card" class="card">
+            <div class="card-inner" id="card-inner">
+                <!-- Front -->
+                <div class="card front" id="front">
+                    <div id="front-image" class="flower-image"></div>
+                    <div class="card-content">
+                        <h2 id="front-name" class="flower-name"></h2>
+                        <p id="front-scientific" class="scientific-name"></p>
+                        <div style="margin-top: auto; text-align: center; color: #999; font-size: 0.95rem;">
+                            Clique no cartão para ver as informações
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Back -->
+                <div class="card back" id="back">
+                    <div id="back-image" class="flower-image"></div>
+                    <div class="card-content">
+                        <h2 id="back-name" class="flower-name"></h2>
+                        <p id="back-scientific" class="scientific-name"></p>
+                        <div id="description" class="info"></div>
+                        <div id="fact" class="fact"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button onclick="prevCard()" class="nav-btn">←</button>
+        <button onclick="flipCard()" id="flip-btn" class="btn-primary">Virar Cartão</button>
+        <button onclick="nextCard()" class="nav-btn">→</button>
+    </div>
+
+    <div class="controls">
+        <button onclick="knowCard()" class="btn-secondary">✅ Sei</button>
+        <button onclick="resetDeck()" class="btn-secondary">🔄 Reiniciar</button>
+    </div>
+
+    <div class="progress">
+        <span id="progress-text">Progresso: 0%</span>
+    </div>
+
+    <div class="footer">
+        <p>Deslize ou use as setas • 8 flores incríveis</p>
+    </div>
+
+    <script>
+        const flowers = [
+            {
+                name: "Rosa",
+                scientific: "Rosa spp.",
+                image: "https://picsum.photos/id/1015/800/600",
+                description: "A rosa é uma das flores mais populares do mundo. Simboliza amor, paixão e beleza. Existem mais de 300 espécies de rosas e milhares de cultivares.",
+                fact: "As rosas foram cultivadas pela primeira vez há mais de 5.000 anos na China."
+            },
+            {
+                name: "Girassol",
+                scientific: "Helianthus annuus",
+                image: "https://picsum.photos/id/1016/800/600",
+                description: "O girassol é conhecido por seguir o movimento do sol ao longo do dia (heliotropismo). Suas sementes são ricas em óleo e nutrientes.",
+                fact: "Uma única cabeça de girassol pode conter até 2.000 sementes."
+            },
+            {
+                name: "Tulipa",
+                scientific: "Tulipa spp.",
+                image: "https://picsum.photos/id/133/800/600",
+                description: "As tulipas são flores bulbosas originárias da Ásia Central. São símbolos da primavera e tiveram grande valor histórico na Holanda.",
+                fact: "Durante a Tulipmania no século XVII, alguns bulbos valiam mais que uma casa."
+            },
+            {
+                name: "Lírio Branco",
+                scientific: "Lilium candidum",
+                image: "https://picsum.photos/id/201/800/600",
+                description: "O lírio branco representa pureza, inocência e virtude. É frequentemente usado em arranjos florais e cerimônias religiosas.",
+                fact: "O lírio é uma das flores mais antigas cultivadas pela humanidade."
+            },
+            {
+                name: "Margarida",
+                scientific: "Bellis perennis",
+                image: "https://picsum.photos/id/251/800/600",
+                description: "A margarida é uma flor simples e alegre, símbolo de inocência e pureza. Seus 'pétalas' são na verdade pequenas flores.",
+                fact: "O nome 'margarida' vem do inglês antigo 'day's eye' (olho do dia), por abrir ao amanhecer."
+            },
+            {
+                name: "Orquídea",
+                scientific: "Orchidaceae",
+                image: "https://picsum.photos/id/292/800/600",
+                description: "As orquídeas formam uma das maiores famílias de plantas com flores. São conhecidas por sua extraordinária beleza e variedade.",
+                fact: "Algumas orquídeas podem viver mais de 100 anos."
+            },
+            {
+                name: "Hortênsia",
+                scientific: "Hydrangea macrophylla",
+                image: "https://picsum.photos/id/312/800/600",
+                description: "As hortênsias são famosas por mudar de cor conforme a acidez do solo: azuis em solos ácidos e rosas em solos alcalinos.",
+                fact: "O nome Hortênsia significa 'jardim de água' devido à sua grande necessidade de água."
+            },
+            {
+                name: "Lavanda",
+                scientific: "Lavandula angustifolia",
+                image: "https://picsum.photos/id/366/800/600",
+                description: "A lavanda é famosa por seu aroma calmante. É amplamente usada em aromaterapia, cosméticos e culinária.",
+                fact: "Os antigos romanos usavam lavanda para perfumar seus banhos."
+            }
+        ];
+
+        let currentCard = 0;
+        let knownCards = new Set();
+        let isFlipped = false;
+
+        const card = document.getElementById('card');
+        const cardInner = document.getElementById('card-inner');
+        
+        function loadCard(index) {
+            const flower = flowers[index];
+            
+            // Front
+            document.getElementById('front-image').style.backgroundImage = `url('${flower.image}')`;
+            document.getElementById('front-name').textContent = flower.name;
+            document.getElementById('front-scientific').textContent = flower.scientific;
+            
+            // Back
+            document.getElementById('back-image').style.backgroundImage = `url('${flower.image}')`;
+            document.getElementById('back-name').textContent = flower.name;
+            document.getElementById('back-scientific').textContent = flower.scientific;
+            document.getElementById('description').textContent = flower.description;
+            document.getElementById('fact').innerHTML = `<strong>Fato curioso:</strong> ${flower.fact}`;
+            
+            updateCounter();
+        }
+        
+        function updateCounter() {
+            document.getElementById('counter').textContent = `${currentCard + 1} de ${flowers.length}`;
+            
+            const progress = Math.round((knownCards.size / flowers.length) * 100);
+            document.getElementById('progress-text').textContent = `Progresso: ${progress}%`;
+        }
+        
+        function flipCard() {
+            isFlipped = !isFlipped;
+            card.classList.toggle('flipped', isFlipped);
+        }
+        
+        function nextCard() {
+            currentCard = (currentCard + 1) % flowers.length;
+            isFlipped = false;
+            card.classList.remove('flipped');
+            loadCard(currentCard);
+        }
+        
+        function prevCard() {
+            currentCard = (currentCard - 1 + flowers.length) % flowers.length;
+            isFlipped = false;
+            card.classList.remove('flipped');
+            loadCard(currentCard);
+        }
+        
+        function knowCard() {
+            knownCards.add(currentCard);
+            updateCounter();
+            nextCard();
+        }
+        
+        function resetDeck() {
+            if (confirm("Reiniciar todos os cartões?")) {
+                knownCards.clear();
+                currentCard = 0;
+                isFlipped = false;
+                card.classList.remove('flipped');
+                loadCard(currentCard);
+            }
+        }
+        
+        // Inicialização
+        window.onload = () => {
+            loadCard(currentCard);
+            
+            // Clique para virar
+            card.addEventListener('click', (e) => {
+                // Evita virar se clicar nos botões de navegação
+                if (!e.target.closest('button')) {
+                    flipCard();
+                }
+            });
+            
+            // Suporte a teclado
+            document.addEventListener('keydown', (e) => {
+                if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    flipCard();
+                }
+                if (e.key === "ArrowRight") nextCard();
+                if (e.key === "ArrowLeft") prevCard();
+            });
+            
+            // Toque para virar em mobile
+            let touchStartX = 0;
+            card.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            card.addEventListener('touchend', (e) => {
+                const touchEndX = e.changedTouches[0].screenX;
+                if (Math.abs(touchEndX - touchStartX) < 50) {
+                    flipCard();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
